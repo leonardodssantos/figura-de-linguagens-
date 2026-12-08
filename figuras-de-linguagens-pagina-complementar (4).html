@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>Figuras de Linguagem</title>
+<style>
+:root{--bg:#f4f6fb;--ink:#172033;--blue:#38bdf8;--bluebg:#e0f5ff;--yellow:#facc15;--yellowbg:#fff7cc;--pink:#f472b6;--pinkbg:#ffe4f1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Arial,sans-serif}header{background:#101827;color:white;padding:28px 18px}header div,main{max-width:950px;margin:auto}h1{margin:0;font-size:clamp(2rem,5vw,3rem)}header p{margin:6px 0 0;color:#dbeafe}main{padding:22px 16px 55px}h2{margin:0 0 14px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card,.quiz{background:white;border:1px solid #e5eaf2;border-radius:14px;padding:15px;box-shadow:0 6px 20px #0f172a0a}.card h3{margin:0 0 9px;display:flex;align-items:center;gap:7px}.star{color:#d69e00;font-size:1.05rem;line-height:1}.priority{border-color:#f3d36b;box-shadow:0 5px 18px #eab30818}.def,.ex{padding:9px 11px;border-radius:9px}.def{background:var(--bluebg);border-left:4px solid var(--blue);margin-bottom:8px}.ex{background:var(--yellowbg);border-left:4px solid var(--yellow)}.label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#475569;margin-bottom:2px}.quiz{margin-top:28px}.muted{color:#64748b}.progress{display:flex;height:14px;width:100%;background:#e8edf4;border-radius:99px;overflow:hidden;margin:10px 0 7px;gap:0}.progress-fill{display:block;flex:0 0 auto;height:100%;width:0;min-width:0;transition:width .45s ease}.progress-good{background:#16a34a}.progress-bad{background:#dc2626}.scoreline{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;font-weight:800;color:#475569}.scoreline strong{color:#15803d}.count{font-size:.8rem;color:#64748b;font-weight:800}.question{font-size:1.1rem;font-weight:750;margin:9px 0 14px}.answers{display:grid;gap:8px}.answer{border:1px solid transparent;border-radius:10px;padding:12px;text-align:left;background:#f1f5f9;color:#172033;font:inherit;cursor:pointer}.answer:disabled{opacity:1}.correct{background:#dcfce7!important;border-color:#16a34a!important}.wrong{background:#fee2e2!important;border-color:#dc2626!important}.feedback{margin-top:12px;min-height:24px}.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}button.action{border:0;border-radius:10px;padding:11px 16px;font-weight:750;cursor:pointer}.primary{background:#0e7490;color:white}.secondary{background:#e8eef6;color:#172033}button:disabled{opacity:.45;cursor:not-allowed}#result{display:none;background:var(--pinkbg);padding:13px;border-radius:10px;margin-top:14px;font-weight:800}
+.other-page{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto}
+.other-page.open{display:block}
+.other-head{position:sticky;top:0;z-index:2;background:#101827;color:white;padding:16px}
+.other-head-inner{max-width:950px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.other-head h2{margin:0;font-size:1.25rem}
+.other-content{max-width:950px;margin:auto;padding:22px 16px 50px}
+.back-btn{border:0;border-radius:10px;background:#fff;color:#101827;padding:10px 14px;font-weight:800;cursor:pointer;white-space:nowrap}
+@media(max-width:650px){.cards{grid-template-columns:1fr}}
+</style></head><body>
+<header><div><h1>Figuras de linguagem</h1><p>Definição objetiva, exemplo e quiz para fixação.</p></div></header>
+<main><h2>Figuras prioritárias</h2><p class="muted" style="margin-top:-6px;margin-bottom:14px">★ Comece por estas figuras. As demais ficam na página complementar.</p><div class="cards" id="cards"></div><div style="text-align:center;margin:18px 0 4px"><button class="action secondary" id="openOthers" onclick="openOtherPage()">Conhecer outras figuras →</button></div>
+<section class="quiz" id="quiz"><h2>Quiz de fixação</h2><p class="muted">Uma pergunta por vez. Escolha uma alternativa para ver a explicação e liberar a próxima.</p><div class="scoreline"><span>Progresso das respostas</span><strong id="accuracy">Aproveitamento: 0%</strong></div><div class="progress" role="group" aria-label="Barra de acertos e erros"><div class="progress-fill progress-good" id="goodBar"></div><div class="progress-fill progress-bad" id="badBar"></div></div><div id="quizArea"></div><div id="result"></div><div class="actions"><button class="action primary" id="next" onclick="nextQuestion()" disabled>Próxima pergunta →</button><button class="action secondary" onclick="restartQuiz()">Recomeçar</button></div></section></main>
+
+<div class="other-page" id="otherPage" aria-hidden="true">
+ <div class="other-head"><div class="other-head-inner">
+  <h2>Outras figuras de linguagem</h2>
+  <button class="back-btn" onclick="closeOtherPage()">← Voltar ao estudo</button>
+ </div></div>
+ <div class="other-content">
+  <p class="muted">Figuras complementares para ampliar sua preparação. Cada card apresenta definição e exemplo.</p>
+  <div class="cards" id="otherCards"></div>
+ </div>
+</div>
+<script>
+const cards=[
+["Metáfora","Comparação implícita entre elementos, sem conectivo comparativo.","“Meu chefe é uma fera.”"],
+["Comparação","Aproximação entre elementos com conectivo comparativo.","“Ela é forte como uma rocha.”"],
+["Metonímia","Substituição de um termo por outro com o qual mantém relação de proximidade.","“Estou lendo Machado de Assis.” (a obra do autor)."],
+["Catacrese","Uso figurado consagrado de uma palavra por falta de um termo específico.","“Pé da mesa.”"],
+["Sinestesia","Mistura de sensações relacionadas a sentidos diferentes.","“Uma voz doce.” (audição e paladar)."],
+["Hipérbole","Exagero intencional para dar ênfase à mensagem.","“Estou morrendo de fome.”"],
+["Eufemismo","Suavização de uma ideia desagradável, dura ou chocante.","“Ele partiu desta para melhor.” (morreu)."],
+["Ironia","Expressão cujo sentido pretendido difere do literal, geralmente com crítica ou humor.","“Que pontualidade!” para alguém muito atrasado."],
+["Antítese","Aproximação de palavras ou ideias de sentidos opostos.","“O amor e o ódio caminham juntos.”"],
+["Paradoxo","União de ideias aparentemente contraditórias.","“Um silêncio ensurdecedor.”"],
+["Personificação (prosopopeia)","Atribuição de características ou ações humanas a seres não humanos.","“O dia sorriu para mim.”"],
+["Gradação","Sequência de ideias em progressão crescente ou decrescente.","“Sussurrou, falou, gritou.”"],
+["Apóstrofe","Chamamento ou invocação enfática de alguém ou algo.","“Ó mar, por que estás tão inquieto?”"],
+["Litote","Afirmação feita pela negação do contrário.","“Ele não é nada bobo.” (é esperto)."],
+["Elipse","Omissão de um termo identificável pelo contexto.","“Na sala, apenas dois alunos.” (havia)."],
+["Zeugma","Omissão de um termo que já apareceu anteriormente.","“Eu gosto de Português; ela, de Matemática.” (gosta)."],
+["Pleonasmo","Repetição de uma ideia para reforçar a expressão; pode ser expressivo ou vicioso.","“Vi com meus próprios olhos.”"],
+["Hipérbato","Inversão da ordem direta dos termos da oração.","“De tudo, ao meu amor serei atento.”"],
+["Anacoluto","Quebra da estrutura sintática, deixando um termo inicial sem ligação regular com o restante.","“Eu, parece que ninguém me entende.”"],
+["Silepse","Concordância feita com a ideia ou o sentido, não com a forma gramatical.","“São Paulo é maravilhosa.” (cidade, subentendida)."],
+["Polissíndeto","Repetição intencional de conjunções.","“E ri, e chora, e canta, e dança.”"],
+["Assíndeto","Omissão intencional de conjunções entre termos ou orações.","“Vim, vi, venci.”"],
+["Anáfora","Repetição de palavra ou expressão no início de frases, orações ou versos sucessivos.","“É preciso estudar. É preciso insistir.”"],
+["Epístrofe","Repetição de palavra ou expressão no final de frases ou versos sucessivos.","“Quero paz, preciso de paz, luto pela paz.”"],
+["Aliteração","Repetição expressiva de sons consonantais.","“O rato roeu a roupa do rei de Roma.”"],
+["Assonância","Repetição expressiva de sons vocálicos.","“A mágoa amarga da alma.”"],
+["Onomatopeia","Imitação de sons por meio de palavras ou expressões.","“Tic-tac” (relógio), “miau” (gato)."],
+["Paronomásia","Aproximação de palavras parecidas no som ou na forma, mas com significados diferentes.","“O cavaleiro era um cavalheiro.”"]
+];
+const highPriority = new Set(['Metáfora','Comparação','Metonímia','Hipérbole','Eufemismo','Ironia','Antítese','Paradoxo','Personificação (prosopopeia)','Pleonasmo','Elipse','Zeugma','Anáfora','Aliteração','Onomatopeia']);
+
+function cardHTML(c,priority=false){return `<article class="card ${priority?'priority':''}"><h3>${c[0]}${priority?'<span class="star" title="Prioridade de revisão" aria-label="Prioridade de revisão">★</span>':''}</h3><div class="def"><span class="label">O que é?</span>${c[1]}</div><div class="ex"><span class="label">Exemplo</span>${c[2]}</div></article>`}
+document.getElementById('cards').innerHTML=cards.filter(c=>highPriority.has(c[0])).map(c=>cardHTML(c,true)).join('');
+document.getElementById('otherCards').innerHTML=cards.filter(c=>!highPriority.has(c[0])).map(c=>cardHTML(c,false)).join('');
+function openOtherPage(){const page=document.getElementById('otherPage');page.classList.add('open');page.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';page.scrollTop=0;}
+function closeOtherPage(){const page=document.getElementById('otherPage');page.classList.remove('open');page.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+
+const qs=[
+["Em “Estou morrendo de fome”, qual figura predomina?",["Eufemismo","Hipérbole","Metonímia","Ironia"],1,"Hipérbole é o exagero intencional."],
+["Em “Li Machado de Assis”, ocorre:",["Metonímia","Metáfora","Antítese","Catacrese"],0,"O autor é citado no lugar de sua obra: metonímia."],
+["Em “A vida é uma estrada”, temos:",["Comparação","Metáfora","Onomatopeia","Eufemismo"],1,"É uma comparação implícita, sem conectivo."],
+["Em “Ela é forte como uma rocha”, ocorre:",["Metáfora","Paradoxo","Comparação","Personificação"],2,"O conectivo “como” explicita a comparação."],
+["A aproximação de ideias opostas, como amor e ódio, é:",["Antítese","Paradoxo","Hipérbole","Gradação"],0,"Antítese aproxima termos de sentidos opostos."],
+["“Um silêncio ensurdecedor” é exemplo de:",["Eufemismo","Paradoxo","Metonímia","Assíndeto"],1,"Há associação de ideias aparentemente contraditórias."],
+["Em “O dia sorriu para mim”, ocorre:",["Personificação","Hipérbole","Catacrese","Silepse"],0,"O dia recebe uma ação humana: sorrir."],
+["“Ele partiu desta para melhor” é:",["Ironia","Eufemismo","Gradação","Antítese"],1,"A expressão suaviza a referência à morte."],
+["Em “Eu gosto de Português; ela, de Matemática”, a omissão de “gosta” é:",["Elipse","Zeugma","Anacoluto","Hipérbato"],1,"Zeugma omite um termo já mencionado."],
+["Em “Vim, vi, venci”, a ausência de conjunções é:",["Polissíndeto","Assíndeto","Anáfora","Pleonasmo"],1,"Assíndeto é a omissão intencional de conjunções."],
+["Em “E luta, e sofre, e insiste”, ocorre:",["Assíndeto","Polissíndeto","Silepse","Apóstrofe"],1,"Polissíndeto repete conjunções."],
+["A repetição no início de frases sucessivas é:",["Anáfora","Epístrofe","Paronomásia","Sinestesia"],0,"Anáfora é repetição no início."],
+["A repetição expressiva de sons consonantais chama-se:",["Assonância","Aliteração","Onomatopeia","Paradoxo"],1,"Aliteração repete sons consonantais."],
+["“Tic-tac” é exemplo de:",["Paronomásia","Onomatopeia","Metonímia","Antítese"],1,"Onomatopeia imita sons."],
+["A repetição expressiva de sons vocálicos é:",["Assonância","Aliteração","Pleonasmo","Elipse"],0,"Assonância repete sons vocálicos."]
+];
+let pos=0,points=0,done=false,answers=Array(qs.length).fill(null);
+function updateScoreBar(){const answered=answers.filter(a=>a!==null).length;const correct=answers.filter(a=>a===true).length;const wrong=answers.filter(a=>a===false).length;const goodPct=correct/qs.length*100;const badPct=wrong/qs.length*100;document.getElementById('goodBar').style.width=goodPct+'%';document.getElementById('badBar').style.width=badPct+'%';document.getElementById('accuracy').textContent='Acertos: '+Math.round(goodPct)+'% · Erros: '+Math.round(badPct)+'%';document.querySelector('.progress').setAttribute('aria-label',`Acertos: ${correct}; erros: ${wrong}; respondidas: ${answered} de ${qs.length}`);}
+function show(){done=false;let q=qs[pos];updateScoreBar();document.getElementById('next').disabled=true;document.getElementById('next').textContent=pos===qs.length-1?'Ver resultado →':'Próxima pergunta →';document.getElementById('result').style.display='none';document.getElementById('quizArea').innerHTML=`<div class="count">PERGUNTA ${pos+1} DE ${qs.length}</div><div class="question">${q[0]}</div><div class="answers">${q[1].map((a,i)=>`<button class="answer" onclick="pick(${i})">${'ABCD'[i]}) ${a}</button>`).join('')}</div><div class="feedback" id="feedback"></div>`}
+function pick(n){if(done)return;done=true;let q=qs[pos];answers[pos]=(n===q[2]);if(n===q[2])points++;updateScoreBar();document.querySelectorAll('.answer').forEach((b,i)=>{b.disabled=true;if(i===q[2])b.classList.add('correct');if(i===n&&n!==q[2])b.classList.add('wrong')});document.getElementById('feedback').textContent=(n===q[2]?'✓ Correto! ':'✗ Resposta correta: '+q[1][q[2]]+'. ')+q[3];document.getElementById('next').disabled=false}
+function nextQuestion(){if(!done)return;pos++;if(pos<qs.length){show();document.getElementById('quiz').scrollIntoView({behavior:'smooth'})}else{updateScoreBar();document.getElementById('quizArea').innerHTML='<h3>Quiz concluído!</h3><p>Você terminou todas as perguntas.</p>';let r=document.getElementById('result');r.style.display='block';r.textContent=`Resultado: ${points}/${qs.length} (${Math.round(points/qs.length*100)}%).`;document.getElementById('next').disabled=true;document.getElementById('next').textContent='Concluído'}}
+function restartQuiz(){pos=0;points=0;answers=Array(qs.length).fill(null);show();document.getElementById('quiz').scrollIntoView({behavior:'smooth'})}
+show();
+</script></body></html>
